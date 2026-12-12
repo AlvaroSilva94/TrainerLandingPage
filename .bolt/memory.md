@@ -2,8 +2,8 @@
 
 ## Product intent & audience
 
-- Course/registration site for a trainer: visitors browse courses and register; a trainer receives email notifications of new registrations (via Resend edge function).
-- Course catalog is static, sourced from `src/data/courses.ts` (six courses currently). Editing that file is the way to change offerings — no database.
+- Course/registration site for a trainer: visitors browse courses and register; the trainer is notified of new registrations by email (via Resend edge function).
+- Course catalog is static, sourced from `src/data/courses.ts` (six courses currently). Editing that file is the way to change offerings — no database for courses.
 
 ## Brand personality & voice
 
@@ -17,15 +17,17 @@
 ## Decisions, constraints & rationale
 
 - Stack: Vite + React, Tailwind, lucide-react, `@/` alias (per `.bolt/prompt`; not restated further).
-- Migrated away from Supabase DB: courses now come from `src/data/courses.ts`; hooks and pages read from it; site works fully offline/no backend.
-- Email edge function no longer queries the DB — it receives course details directly in the registration form submission. Removed `@supabase/supabase-js` dependency.
-- Registration data is not persisted anywhere; the trainer email is the sole record of each registration (accepted trade-off).
-- Env vars renamed to `V_SUPABASE_URL` and `V_SUPABASE_ANON_KEY` (kept names, repurposed for the Resend email function config). Needed only for notifications; site works without them. Secrets live in Vercel/Supabase dashboard settings, never in the repo or `.env.example`.
+- Migrated away from Supabase DB: courses come from `src/data/courses.ts`; site works fully offline/no backend.
+- Email edge function no longer queries the DB — it receives course details directly in the registration submission. Removed `@supabase/supabase-js` dependency.
+- Registration data is not persisted anywhere; the trainer email is the sole record of each registration (accepted trade-off so far).
+- Email sending requires a Resend key and trainer email address set as secrets in the Supabase dashboard; without them, registrations complete but no email is sent.
+- Env vars named `V_SUPABASE_URL` and `V_SUPABASE_ANON_KEY` (kept names, repurposed for the Resend email function config). Secrets live in dashboard settings, never in the repo or `.env.example`.
 - `.env.example` committed with placeholder names only; README documents local setup and required Vercel settings.
-- Build and type checks pass after the migration.
+- Client-side file saving ruled out: browsers cannot write to a server; no server-side persistence exists since the DB removal.
 
 ## Open questions & assumptions
 
-- Kept Supabase-named env vars for the email function even though no DB is used — names may be confusing; renaming further is possible.
-- No visible degradation/confirmation path defined yet for when email secrets are unset (user just sees the site working; registrations silently go nowhere).
+- Proposal pending user decision: reintroduce a minimal registrations-only table as a persistence safety net alongside the email (courses stay in the file). Recommended, not yet approved.
+- Kept Supabase-named env vars for the email function even though no DB is used — names may be confusing.
+- No visible degradation/confirmation path when email secrets are unset; registrations silently go nowhere.
 - Whether the client should get any confirmation that the notification email succeeded is unresolved.
