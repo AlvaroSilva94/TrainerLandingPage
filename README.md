@@ -3,6 +3,9 @@
 Landing page de um formador com catálogo de cursos (Formação e Vídeo Aula),
 inscrições e páginas de informação de pagamento.
 
+Os cursos são definidos diretamente no ficheiro `src/data/courses.ts` —
+para adicionar, editar ou remover cursos, basta editar esse ficheiro.
+
 ## Como correr localmente
 
 1. **Instalar as dependências**
@@ -11,18 +14,18 @@ inscrições e páginas de informação de pagamento.
    npm install
    ```
 
-2. **Configurar as chaves do Supabase**
+2. **Configurar o endereço da função de email**
 
    O projeto usa um ficheiro `.env` que **não é guardado no GitHub** (por segurança).
-   Copie o exemplo e mantenha os valores que já lá estão:
+   Copie o exemplo:
 
    ```bash
    cp .env.example .env
    ```
 
-   O ficheiro `.env.example` já contém o endereço e a chave do projeto Supabase
-   deste site. Sem este ficheiro, o site abre mas os cursos não carregam
-   (aparece um aviso amarelo no canto do ecrã).
+   Sem este ficheiro, o site abre normalmente, as páginas de cursos funcionam,
+   mas o email de notificação ao formador não é enviado (aparece um aviso
+   amarelo no canto do ecrã).
 
 3. **Arrancar o servidor de desenvolvimento**
 
@@ -43,15 +46,15 @@ npm run lint       # verificação de qualidade de código
 
 ## Estrutura
 
+- `src/data/courses.ts` — catálogo de cursos (editar aqui para mudar os cursos)
 - `src/pages/` — páginas (Início, Formação, Vídeo Aula, Inscrição, Pagamento)
 - `src/components/` — barra de navegação, rodapé, avisos
-- `src/lib/` — ligação à base de dados (Supabase) e navegação
+- `src/lib/` — configuração e navegação
 - `supabase/functions/send-registration-email/` — envia email ao formador quando alguém se inscreve
-- `supabase/migrations/` — estrutura da base de dados (tabelas `courses` e `registrations`)
 
 ## Nota sobre emails
 
 O email de notificação ao formador precisa de uma chave da API Resend
 (`RESEND_API_KEY`) configurada como segredo no Supabase, além do endereço
-de email do formador (`TRAINER_EMAIL`). Sem isso, as inscrições continuam
-a ser guardadas, mas o email não é enviado.
+de email do formador (`TRAINER_EMAIL`). Sem isso, a inscrição continua a
+funcionar, mas o email não é enviado.

@@ -8,10 +8,10 @@ export default function ConfigWarning() {
         <div>
           <p className="font-semibold text-amber-900 text-sm">Configuração em falta</p>
           <p className="text-amber-800 text-sm mt-1 leading-relaxed">
-            Os cursos e inscrições não vão funcionar. Crie um ficheiro{' '}
+            O email de notificação não vai ser enviado. Crie um ficheiro{' '}
             <code className="bg-amber-100 px-1.5 py-0.5 rounded text-xs font-mono">.env</code> na
-            raiz do projeto com as chaves <code className="bg-amber-100 px-1.5 py-0.5 rounded text-xs font-mono">VITE_SUPABASE_URL</code>{' '}
-            e <code className="bg-amber-100 px-1.5 py-0.5 rounded text-xs font-mono">VITE_SUPABASE_ANON_KEY</code>{' '}
+            raiz do projeto com as chaves <code className="bg-amber-100 px-1.5 py-0.5 rounded text-xs font-mono">V_SUPABASE_URL</code>{' '}
+            e <code className="bg-amber-100 px-1.5 py-0.5 rounded text-xs font-mono">V_SUPABASE_ANON_KEY</code>{' '}
             (veja o ficheiro <code className="bg-amber-100 px-1.5 py-0.5 rounded text-xs font-mono">.env.example</code>).
           </p>
         </div>

@@ -1,36 +1,31 @@
-import { createClient } from '@supabase/supabase-js';
+export type { Course, CourseType } from '@/data/courses';
+export { isSupabaseConfigured } from '@/lib/config';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL ?? 'https://placeholder.supabase.co';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY ?? 'placeholder-anon-key';
-
-export const isSupabaseConfigured =
-  Boolean(import.meta.env.VITE_SUPABASE_URL) && Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY);
-
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-export type CourseType = 'formacao' | 'video_aula';
-
-export interface Course {
-  id: string;
-  title: string;
-  description: string;
-  type: CourseType;
-  price: number;
-  duration: string | null;
-  image_url: string | null;
-  featured: boolean;
-  created_at: string;
-}
+import type { CourseType } from '@/data/courses';
 
 export interface RegistrationInput {
   course_id: string;
   course_type: CourseType;
+  course_title: string;
+  course_price: number;
+  course_duration: string | null;
   name: string;
   email: string;
   phone?: string;
 }
 
-export interface Registration extends RegistrationInput {
-  id: string;
-  created_at: string;
+export async function sendRegistration(input: RegistrationInput): Promise<void> {
+  const functionUrl = `${import.meta.env.V_SUPABASE_URL}/functions/v1/send-registration-email`;
+  const response = await fetch(functionUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${import.meta.env.V_SUPABASE_ANON_KEY}`,
+    },
+    body: JSON.stringify(input),
+  });
+
+  if (!response.ok) {
+    throw new Error('Ocorreu um erro na inscrição. Tente novamente.');
+  }
 }

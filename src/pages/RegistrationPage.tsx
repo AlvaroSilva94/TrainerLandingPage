@@ -1,41 +1,42 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, User, Mail, Phone, Loader2, CheckCircle2, AlertCircle, Clock, Tag } from 'lucide-react';
 import type { Route } from '@/lib/router';
-import { supabase, type Course } from '@/lib/supabase';
+import { getCourseById, type CourseType } from '@/data/courses';
+import { sendRegistration } from '@/lib/supabase';
 
 interface RegistrationPageProps {
   courseId: string;
-  courseType: 'formacao' | 'video_aula';
+  courseType: CourseType;
   navigate: (r: Route) => void;
 }
 
 export default function RegistrationPage({ courseId, courseType, navigate }: RegistrationPageProps) {
-  const [course, setCourse] = useState<Course | null>(null);
-  const [loading, setLoading] = useState(true);
+  const course = getCourseById(courseId);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({ name: '', email: '', phone: '' });
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const { data, error } = await supabase
-        .from('courses')
-        .select('*')
-        .eq('id', courseId)
-        .maybeSingle();
+  const isFormacao = courseType === 'formacao';
+  const heroGradient = isFormacao
+    ? 'from-teal-600 via-teal-700 to-slate-800'
+    : 'from-sky-600 via-sky-700 to-slate-800';
 
-      if (!cancelled) {
-        if (error || !data) {
-          setError('Curso não encontrado.');
-        } else {
-          setCourse(data as Course);
-        }
-        setLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [courseId]);
+  if (!course) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 pt-16">
+        <div className="text-center">
+          <AlertCircle size={40} className="text-red-500 mx-auto mb-4" />
+          <p className="text-slate-600">Curso não encontrado.</p>
+          <button
+            onClick={() => navigate({ name: isFormacao ? 'formacao' : 'video-aula' })}
+            className="mt-4 text-teal-600 font-semibold hover:underline"
+          >
+            Voltar aos cursos
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,25 +49,16 @@ export default function RegistrationPage({ courseId, courseType, navigate }: Reg
     setError(null);
 
     try {
-      const functionUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-registration-email`;
-      const response = await fetch(functionUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-        },
-        body: JSON.stringify({
-          course_id: courseId,
-          course_type: courseType,
-          name: form.name.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim() || undefined,
-        }),
+      await sendRegistration({
+        course_id: courseId,
+        course_type: courseType,
+        course_title: course.title,
+        course_price: course.price,
+        course_duration: course.duration,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim() || undefined,
       });
-
-      if (!response.ok) {
-        throw new Error('Ocorreu um erro na inscrição. Tente novamente.');
-      }
 
       navigate({
         name: 'payment',
@@ -79,36 +71,6 @@ export default function RegistrationPage({ courseId, courseType, navigate }: Reg
       setSubmitting(false);
     }
   };
-
-  const isFormacao = courseType === 'formacao';
-  const heroGradient = isFormacao
-    ? 'from-teal-600 via-teal-700 to-slate-800'
-    : 'from-sky-600 via-sky-700 to-slate-800';
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 pt-16">
-        <Loader2 size={32} className="animate-spin text-teal-600" />
-      </div>
-    );
-  }
-
-  if (error && !course) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 pt-16">
-        <div className="text-center">
-          <AlertCircle size={40} className="text-red-500 mx-auto mb-4" />
-          <p className="text-slate-600">{error}</p>
-          <button
-            onClick={() => navigate({ name: isFormacao ? 'formacao' : 'video-aula' })}
-            className="mt-4 text-teal-600 font-semibold hover:underline"
-          >
-            Voltar aos cursos
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="animate-fade-in min-h-screen bg-slate-50">
@@ -123,7 +85,7 @@ export default function RegistrationPage({ courseId, courseType, navigate }: Reg
             Voltar aos cursos
           </button>
           <div className="flex items-center gap-4">
-            {course?.image_url && (
+            {course.image_url && (
               <img
                 src={course.image_url}
                 alt={course.title}
@@ -136,7 +98,7 @@ export default function RegistrationPage({ courseId, courseType, navigate }: Reg
               }`}>
                 {isFormacao ? 'Formação' : 'Vídeo Aula'}
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white">{course?.title}</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-white">{course.title}</h1>
             </div>
           </div>
         </div>
@@ -152,11 +114,11 @@ export default function RegistrationPage({ courseId, courseType, navigate }: Reg
               <div className="flex flex-wrap gap-4 text-sm">
                 <div className="flex items-center gap-2 text-slate-600">
                   <Clock size={16} className="text-slate-400" />
-                  <span>{course?.duration}</span>
+                  <span>{course.duration}</span>
                 </div>
                 <div className="flex items-center gap-2 text-slate-600">
                   <Tag size={16} className="text-slate-400" />
-                  <span className="font-semibold">€{course ? course.price.toFixed(2).replace('.', ',') : ''}</span>
+                  <span className="font-semibold">€{course.price.toFixed(2).replace('.', ',')}</span>
                 </div>
               </div>
             </div>
