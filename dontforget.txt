@@ -1,0 +1,3 @@
+Configuração em falta
+
+O email de notificação não vai ser enviado. Crie um ficheiro .env na raiz do projeto com as chaves V_SUPABASE_URL e V_SUPABASE_ANON_KEY (veja o ficheiro .env.example).

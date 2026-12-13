@@ -4,8 +4,6 @@ import HomePage from '@/pages/HomePage';
 import CourseListPage from '@/pages/CourseListPage';
 import RegistrationPage from '@/pages/RegistrationPage';
 import PaymentPage from '@/pages/PaymentPage';
-import ConfigWarning from '@/components/ConfigWarning';
-import { isSupabaseConfigured } from '@/lib/supabase';
 import { useRouter } from '@/lib/router';
 
 function App() {
@@ -13,7 +11,6 @@ function App() {
 
   return (
     <div className="min-h-screen bg-white">
-      {!isSupabaseConfigured && <ConfigWarning />}
       <Navbar route={route} navigate={navigate} />
 
       <main>
